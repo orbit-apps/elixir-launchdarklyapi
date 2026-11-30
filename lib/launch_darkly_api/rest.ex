@@ -5,6 +5,8 @@ defmodule LaunchDarklyAPI.REST do
 
   @http_receive_timeout 1000
   @base_url "https://app.launchdarkly.com"
+  # Sent on every request so behaviour doesn't depend on the access token's default version
+  @api_version "20240415"
 
   @spec get(String.t()) :: {:ok, response()} | {:error, any()}
   def get(path), do: perform(:get, path)
@@ -43,7 +45,7 @@ defmodule LaunchDarklyAPI.REST do
       {Tesla.Middleware.BaseUrl, @base_url},
       Tesla.Middleware.JSON,
       {Tesla.Middleware.Timeout, [timeout: @http_receive_timeout]},
-      {Tesla.Middleware.Headers, [{"authorization", token()}]}
+      {Tesla.Middleware.Headers, [{"authorization", token()}, {"ld-api-version", @api_version}]}
     ]
 
     Tesla.client(middleware)

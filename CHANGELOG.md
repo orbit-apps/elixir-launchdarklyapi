@@ -1,5 +1,10 @@
 ## Unreleased
 
+## 0.4.0
+
+- Send `LD-API-Version: 20240415` on every request, ahead of LaunchDarkly making it mandatory on January 1, 2027
+- `LaunchDarklyAPI.FeatureFlags.list/1` follows pagination and returns every flag in `"items"`
+
 ## 0.3.0
 
 - Migrate away from deprecated Users api
