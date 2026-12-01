@@ -20,7 +20,8 @@ defmodule LaunchDarklyAPI.FeatureFlags do
     case REST.get("flags/#{project_key}?" <> query) do
       {:ok, %{"items" => items} = page} ->
         acc = acc ++ items
-        next_offset = offset + @page_size
+        # Advances by what was returned, since a page can hold fewer than @page_size items
+        next_offset = offset + length(items)
 
         if items == [] or next_offset >= Map.get(page, "totalCount", 0),
           do: {:ok, Map.put(page, "items", acc)},

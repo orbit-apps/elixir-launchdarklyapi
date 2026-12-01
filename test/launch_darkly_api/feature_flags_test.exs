@@ -6,9 +6,10 @@ defmodule LaunchDarklyAPI.FeatureFlagsTest do
 
   defp flags(range), do: Enum.map(range, &%{"key" => "flag-#{&1}"})
 
-  defp page(env, all_flags) do
+  defp page(env, all_flags, max_limit \\ 100) do
     %{"limit" => limit, "offset" => offset} = URI.decode_query(URI.parse(env.url).query)
-    items = Enum.slice(all_flags, String.to_integer(offset), String.to_integer(limit))
+    limit = min(String.to_integer(limit), max_limit)
+    items = Enum.slice(all_flags, String.to_integer(offset), limit)
     %Tesla.Env{status: 200, body: %{"items" => items, "totalCount" => length(all_flags)}}
   end
 
@@ -27,6 +28,13 @@ defmodule LaunchDarklyAPI.FeatureFlagsTest do
 
     assert {:ok, %{"items" => items, "totalCount" => 250}} = FeatureFlags.list("proj")
     assert items == all_flags
+  end
+
+  test "list/1 returns every flag when pages come back smaller than requested" do
+    all_flags = flags(1..250)
+    Mock.mock(&page(&1, all_flags, 40))
+
+    assert {:ok, %{"items" => ^all_flags}} = FeatureFlags.list("proj")
   end
 
   test "list/1 stops without an extra request when the total is a multiple of the page size" do
