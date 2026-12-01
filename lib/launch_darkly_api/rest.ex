@@ -3,8 +3,12 @@ defmodule LaunchDarklyAPI.REST do
 
   @type response :: map()
 
-  @http_receive_timeout 1000
+  # API version 20240415 context flag-setting writes take ~750ms median and over 1s at p90,
+  # and still apply when the client gives up, so a tight timeout reports false failures
+  @http_receive_timeout 5000
   @base_url "https://app.launchdarkly.com"
+  # Sent on every request so behaviour doesn't depend on the access token's default version
+  @api_version "20240415"
 
   @spec get(String.t()) :: {:ok, response()} | {:error, any()}
   def get(path), do: perform(:get, path)
@@ -43,7 +47,7 @@ defmodule LaunchDarklyAPI.REST do
       {Tesla.Middleware.BaseUrl, @base_url},
       Tesla.Middleware.JSON,
       {Tesla.Middleware.Timeout, [timeout: @http_receive_timeout]},
-      {Tesla.Middleware.Headers, [{"authorization", token()}]}
+      {Tesla.Middleware.Headers, [{"authorization", token()}, {"ld-api-version", @api_version}]}
     ]
 
     Tesla.client(middleware)

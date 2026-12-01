@@ -29,4 +29,6 @@ import Config
 #
 config :launch_darkly_api, :authorization, access_token: ""
 
+if config_env() == :test, do: config(:tesla, adapter: Tesla.Mock)
+
 # import_config "#{Mix.env()}.exs"
