@@ -29,6 +29,21 @@ defmodule LaunchDarklyAPI.FeatureFlagsTest do
     assert items == all_flags
   end
 
+  test "list/1 stops without an extra request when the total is a multiple of the page size" do
+    all_flags = flags(1..200)
+    test_pid = self()
+
+    Mock.mock(fn env ->
+      send(test_pid, :requested)
+      page(env, all_flags)
+    end)
+
+    assert {:ok, %{"items" => ^all_flags}} = FeatureFlags.list("proj")
+    assert_received :requested
+    assert_received :requested
+    refute_received :requested
+  end
+
   test "list/1 handles a project with no flags" do
     Mock.mock(&page(&1, []))
 
